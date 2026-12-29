@@ -1,0 +1,48 @@
+name: Publicar la web
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # JDownloader solo abre los .dlc cuya clave ha firmado su servidor. Se pide
+      # una firma al publicar y la web la reutiliza, porque el navegador no puede.
+      - name: Pedir la firma a JDownloader
+        run: |
+          clave=$(openssl rand -hex 8)
+          respuesta=$(curl -sS --retry 4 --retry-all-errors --max-time 30 \
+            --data "jd=1&srcType=plain&data=$clave" \
+            https://service.jdownloader.org/dlcrypt/service.php || true)
+          firma=$(printf '%s' "$respuesta" | tr -d '\r\n' | sed -n 's:.*<rc>\([A-Za-z0-9+/=]*\)</rc>.*:\1:p')
+          if [ "${#firma}" -eq 88 ]; then
+            printf '{"clave":"%s","firma":"%s"}\n' "$clave" "$firma" > web/firma.json
+            echo "Firma recibida."
+          else
+            echo "::warning::JDownloader no ha dado la firma. La web se publica sin .dlc: vuelve a lanzar este proceso más tarde."
+            printf 'Respuesta: %.300s\n' "$respuesta"
+          fi
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+      - id: despliegue
+        uses: actions/deploy-pages@v5

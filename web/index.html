@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self' https://*.workers.dev http://localhost:* http://127.0.0.1:*; img-src 'self' data: https://*.scdn.co https://*.spotifycdn.com https://i.ytimg.com https://*.googleusercontent.com https://*.ggpht.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1a1f">
+<title>De Spotify a JDownloader</title>
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css">
+<script src="app.js" type="module"></script>
+</head>
+<body>
+<div id="ambiente" aria-hidden="true"><img id="luz" alt=""></div>
+
+<header>
+  <p class="marca"><img src="icono.svg" alt="" width="28" height="28">De Spotify a JDownloader</p>
+  <button id="abrir-ajustes" class="discreto" type="button">Ajustes</button>
+</header>
+
+<main>
+  <h1>Trae tu música de&nbsp;Spotify</h1>
+  <form id="formulario" role="search">
+    <label class="oculto" for="entrada">Enlace de Spotify, cantante o canción</label>
+    <input id="entrada" type="text" autocomplete="off" spellcheck="false" placeholder="Enlace, cantante o canción"
+           role="combobox" aria-expanded="false" aria-controls="sugerencias" aria-autocomplete="list">
+    <button class="fuerte" type="submit">Buscar</button>
+    <ul id="sugerencias" role="listbox" aria-label="Sugerencias" hidden></ul>
+  </form>
+  <p id="aviso" role="alert" hidden></p>
+  <p id="pista">Valen canciones, álbumes y listas públicas, o el nombre de un cantante.</p>
+  <ol id="canciones"></ol>
+</main>
+
+<footer id="barra" hidden>
+  <p id="resumen" role="status"></p>
+  <button id="reintentar" class="discreto" type="button" hidden>Reintentar</button>
+  <button id="vaciar" class="discreto" type="button">Vaciar</button>
+  <button id="copiar" class="discreto" type="button">Copiar enlaces</button>
+  <button id="descargar" class="fuerte" type="button">Descargar .dlc</button>
+</footer>
+
+<dialog id="ajustes" aria-labelledby="ajustes-titulo">
+  <form id="form-motor">
+    <h2 id="ajustes-titulo">Conecta tu motor de búsqueda</h2>
+    <p>GitHub Pages solo guarda la página. Quien lee Spotify y busca en YouTube es un programa tuyo en Cloudflare, gratuito y sin clave de Google. Se prepara una vez, con los pasos del README.</p>
+    <label for="motor">Dirección del motor</label>
+    <input id="motor" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://spotify-a-dlc.tu-nombre.workers.dev">
+    <p id="motor-error" class="fallo" role="alert" hidden></p>
+    <p class="menor">Se guarda en este navegador. Para que valga en todos, ponla también en web/config.js.</p>
+    <div class="acciones">
+      <button id="cerrar-ajustes" class="discreto" type="button">Cancelar</button>
+      <button id="guardar-motor" class="fuerte" type="submit">Conectar</button>
+    </div>
+  </form>
+</dialog>
+
+<template id="ficha">
+  <li class="ficha">
+    <div class="spotify">
+      <img class="caratula" alt="">
+      <div>
+        <h2></h2>
+        <label><span class="oculto">Artista</span><input class="artista" type="text" autocomplete="off" spellcheck="false" placeholder="Escribe el artista"></label>
+      </div>
+      <button class="quitar" type="button"><span class="oculto"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    </div>
+    <div class="youtube">
+      <a class="miniatura" target="_blank" rel="noopener"><img alt=""><span class="tiempo"></span></a>
+      <div class="datos">
+        <p class="estado"></p>
+        <a class="video" target="_blank" rel="noopener"></a>
+        <p class="canal"></p>
+      </div>
+      <button class="cambiar discreto" type="button"></button>
+    </div>
+    <ul class="opciones" hidden></ul>
+  </li>
+</template>
+</body>
+</html>
